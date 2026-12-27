@@ -1,0 +1,22 @@
+{
+  "name": "basketball-api-v2",
+  "version": "2.1.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "import": "node import.mjs",
+    "build:demo": "node build-demo.mjs",
+    "import:scraper": "node scraper-import.mjs",
+    "scrape": "node scraper.mjs",
+    "scrape:import": "node scrape-and-import.mjs"
+  },
+  "dependencies": {
+    "linkedom": "0.18.15",
+    "puppeteer": "26.3.0"
+  }
+}
