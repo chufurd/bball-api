@@ -1,51 +1,56 @@
-# Basketball API
+# Basketball API — Full Court
 
-This is a basketball API that allows users to select 10 random basketball players and view their stats. The API is built using Node.js, Express and MongoDB. The frontend of the application is built using React. 
+A modernization of Jesus Rodriguez's original random-player basketball application. Version 2 lives in `v2/`, while the original frontend remains in Git history and in the original source folders for reference.
 
-The user can toggle the stats of the players to see various information, such as their height, weight, position, and team. A refresh button is also available which will make a request and fetch 10 new random players to select from. 
+## Run the new version
 
-## Getting Started
+Requires Node.js 22.13+ (built-in SQLite available) and no additional dependencies.
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes. 
+```sh
+cd v2
+npm test
+npm start
+```
 
-### Prerequisites
+Open http://localhost:5000. The first run creates a SQLite database populated with **fictional demo data — not real NBA statistics**. The demo allows the app to run without the old hosted backend, cloud database or API credentials.
 
-You will need to have Node.js and npm installed on your machine. You will also need to set up a MongoDB database. 
+## Features
+- Search/filter player-season stats by player name, team, position and season.
+- Sort by points, rebounds, assists, steals or blocks.
+- Random sampling of up to ten players, preserving the original feature.
+- Select two player records for side-by-side comparison.
+- Persistent SQLite data and a validated JSON import command.
+- Read-only REST API and OpenAPI schema at /openapi.json.
+- Automated database and HTTP tests.
 
-### Installing
+## Import authorized data
 
-1. Clone the repository to your local machine
+Use a dataset you have permission to use and redistribute, with an explicit attribution. For example, format rows as:
+```json
+[{"id":"example","name":"Example Player","team":"EX","position":"G","season":"2025-26","ppg":20,"rpg":4,"apg":6,"spg":1,"bpg":0.5}]
+```
 
-git clone https://github.com/your-username/basketball-api.git
+```sh
+cd v2
+npm run import -- /path/to/players.json "Dataset name, source URL, season, attribution"
+```
 
+The command validates the entire dataset and atomically replaces the database; export or back up any data you want to preserve first. The source description is displayed in the UI. Existing data can use `teamId`, `stlPerG`, and `blkPerG` as aliases. Player-season IDs must be unique and all stat values must be finite nonnegative numbers. No remote data requests or scraping are performed by v2.
 
-2. Navigate into the project directory
+## API
 
-cd basketball-api
+- GET /api/meta
+- GET /api/players?q=...&team=...&position=...&season=...&sort=ppg&order=desc&limit=100
+- GET /api/players/random?limit=10
+- GET /api/players/{id}
+- GET /openapi.json
 
+Set PORT and DB_PATH to customize the server port and database path. For deployment, use persistent disk storage. The dashboard and API use the same origin.
 
-3. Install the required dependencies
+## Status and security
 
-npm install
+This initial upgrade uses dependency-free JavaScript, Node HTTP and SQLite so it can be run and tested without external services. A React/TypeScript migration, real data integration, end-to-end browser tests and deployment are future improvements. The original hosted frontend is not replaced by a deployment yet.
 
+The old repository tracked a .env file. The modernization removes it from the new revision without copying its contents. If that file contained credentials, rotate them through the relevant provider; removing the file from the current revision does not remove it from Git history. Never place credentials in a public repo or frontend.
 
-4. Set up a .env file with your own environment variables for the MongoDB URL and PORT. 
-
-5. Start the development server
-
-npm run start
-
-
-The application will be running on `http://localhost:5000`.
-
-## Built With
-
-- [Node.js](https://nodejs.org/)
-- [Express](https://expressjs.com/)
-- [MongoDB](https://www.mongodb.com/)
-- [React](https://reactjs.org/)
-
-## Author
-
-Jesus Rodriguez
-
+AI-assisted modernization; review and understand the implementation before presenting it as a portfolio project.

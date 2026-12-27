@@ -1,0 +1,1 @@
+{"name":"basketball-api-v2","version":"2.0.0","type":"module","private":true,"engines":{"node":">=22.13"},"scripts":{"start":"node server.mjs","test":"node --test","import":"node import.mjs"}}
