@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-const statKeys=['ppg','rpg','apg','spg','bpg'];
+import { statKeys, parseQuery, demoSource } from './query.mjs';
 export function normalizePlayer(p){
  if(!p || typeof p!=='object')throw new Error('Invalid row');
  const text=(value,label)=>{if(typeof value!=='string'||!value.trim()||value.length>120)throw new Error('Invalid '+label);return value.trim()};
@@ -9,7 +9,7 @@ export function normalizePlayer(p){
  const result={id,name,team,position,season};
  for(const k of statKeys){
   const value=p[k]??(k==='spg'?p.stlPerG:k==='bpg'?p.blkPerG:undefined);
-  if(value===null||value===undefined||value===''||typeof value==='boolean'||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)throw new Error('Invalid '+k+' for '+name);
+  if(value===null||value===undefined||value===''||(!['number','string'].includes(typeof value))||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)throw new Error('Invalid '+k+' for '+name);
   result[k]=Number(value);
  }
  return result;
@@ -34,19 +34,25 @@ export function importPlayers(db,rows,source){
  }catch(e){db.exec('ROLLBACK');throw e}
 }
 export function seedIfEmpty(db){
- if(db.prepare('SELECT COUNT(*) n FROM players').get().n===0) importPlayers(db,JSON.parse(readFileSync(new URL('./data/demo.json',import.meta.url),'utf8')),'Fictional demo data — not NBA statistics');
+ if(db.prepare('SELECT COUNT(*) n FROM players').get().n===0) importPlayers(db,JSON.parse(readFileSync(new URL('./data/demo.json',import.meta.url),'utf8')),demoSource);
 }
 export function getMeta(db){
  return {source:db.prepare("SELECT value FROM metadata WHERE key='source'").get()?.value??'Unknown source',total:db.prepare('SELECT COUNT(*) n FROM players').get().n,seasons:db.prepare('SELECT DISTINCT season FROM players ORDER BY season DESC').all().map(x=>x.season),teams:db.prepare('SELECT DISTINCT team FROM players ORDER BY team').all().map(x=>x.team),positions:db.prepare('SELECT DISTINCT position FROM players ORDER BY position').all().map(x=>x.position)};
 }
-export function queryPlayers(db,params=new URLSearchParams()){
- const q=params.get('q')?.trim()??'',team=params.get('team')??'',season=params.get('season')??'',position=params.get('position')??'',sort=params.get('sort')??'ppg',order=params.get('order')??'desc';
- const limit=Number(params.get('limit')??100);
- if(!Number.isInteger(limit)||limit<1||limit>100||q.length>120||![...statKeys,'name'].includes(sort)||!['asc','desc'].includes(order))throw new Error('Invalid query parameter');
+export function searchPlayers(db, options) {
+ const {q,filters,sort,order,limit,offset,random} = options;
  const conditions=[],values=[];
  if(q){conditions.push("instr(lower(name),lower(?))>0");values.push(q)}
- for(const [key,value] of [['team',team],['season',season],['position',position]]) if(value){conditions.push(key+'=?');values.push(value)}
+ for(const [key,value] of Object.entries(filters)) if(value){conditions.push(key+'=?');values.push(value)}
  const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
- const random=params.get('random')==='true';
- return db.prepare('SELECT * FROM players'+where+' ORDER BY '+(random?'random()':sort+' '+order+', id ASC')+' LIMIT ?').all(...values,limit);
+ const total=db.prepare('SELECT COUNT(*) n FROM players'+where).get(...values).n;
+ const players=db.prepare('SELECT * FROM players'+where+' ORDER BY '+(random?'random()':sort+' '+order+', id ASC')+' LIMIT ? OFFSET ?').all(...values,limit,offset);
+ return {players,total,limit,offset};
+}
+export function queryPlayers(db,params=new URLSearchParams()){
+ return searchPlayers(db,parseQuery(params,params.get('random')==='true')).players;
+}
+export function sqliteProvider(db) {
+ return {storage:'sqlite',meta:()=>getMeta(db),search:options=>searchPlayers(db,options),
+ get:id=>db.prepare('SELECT * FROM players WHERE id=?').get(id)};
 }

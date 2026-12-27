@@ -1,10 +1,10 @@
-# Basketball API — Full Court
+# Full Court — Basketball API v2.1
 
-A modernization of Jesus Rodriguez's original random-player basketball application. Version 2 lives in `v2/`, while the original frontend remains in Git history and in the original source folders for reference.
+A player analytics dashboard and read-only REST API modernized from Jesus Rodriguez's original basketball application. The original source and its Git history remain available.
 
-## Run the new version
+## Run locally
 
-Requires Node.js 22.13+ (built-in SQLite available) and no additional dependencies.
+Requires Node.js 22.13+ with built-in SQLite. No third-party dependencies.
 
 ```sh
 cd v2
@@ -12,20 +12,36 @@ npm test
 npm start
 ```
 
-Open http://localhost:5000. The first run creates a SQLite database populated with **fictional demo data — not real NBA statistics**. The demo allows the app to run without the old hosted backend, cloud database or API credentials.
+Open http://localhost:5000. On first run, SQLite is initialized with **fictional demo data, not NBA statistics**. The app does not scrape or call an external data service.
 
-## Features
-- Search/filter player-season stats by player name, team, position and season.
-- Sort by points, rebounds, assists, steals or blocks.
-- Random sampling of up to ten players, preserving the original feature.
-- Select two player records for side-by-side comparison.
-- Persistent SQLite data and a validated JSON import command.
-- Read-only REST API and OpenAPI schema at /openapi.json.
-- Automated database and HTTP tests.
+## What it does
+
+- Filter player-season records by name, team, position and season, rank by per-game statistics, and paginate results.
+- Explore scoring, rebounding and assist leaders.
+- Select two records for head-to-head comparison, or randomly sample matching players.
+- Export the visible page to CSV.
+- Use the interactive API explorer to make real HTTP requests, inspect JSON and response status, and copy a request URL.
+- Use the included OpenAPI description and validated dataset import.
+
+## API
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | /api/meta | Data source, count and available filters |
+| GET | /api/health | Service version and storage mode |
+| GET | /api/players | Filter, rank and page records |
+| GET | /api/players/random | Random sample of matching records |
+| GET | /api/players/{id} | Retrieve a player-season record |
+| GET | /openapi.json | OpenAPI 3.1 specification |
+
+Example: `/api/players?team=CHI&sort=ppg&order=desc&limit=5&offset=0`
+
+Search responses have `players`, `total`, `limit`, and `offset` fields. Limit is 1–100; offsets are nonnegative integers. Sort keys are name, ppg, rpg, apg, spg, and bpg. Random queries default to 10, allow filters, and do not support nonzero offsets. The app uses 5 for a random lineup.
 
 ## Import authorized data
 
-Use a dataset you have permission to use and redistribute, with an explicit attribution. For example, format rows as:
+Import only data you have permission to use and redistribute with attribution. Use a JSON array of player-season rows:
+
 ```json
 [{"id":"example","name":"Example Player","team":"EX","position":"G","season":"2025-26","ppg":20,"rpg":4,"apg":6,"spg":1,"bpg":0.5}]
 ```
@@ -35,22 +51,19 @@ cd v2
 npm run import -- /path/to/players.json "Dataset name, source URL, season, attribution"
 ```
 
-The command validates the entire dataset and atomically replaces the database; export or back up any data you want to preserve first. The source description is displayed in the UI. Existing data can use `teamId`, `stlPerG`, and `blkPerG` as aliases. Player-season IDs must be unique and all stat values must be finite nonnegative numbers. No remote data requests or scraping are performed by v2.
+The import validates the whole dataset and atomically replaces the existing data. Back up any data you want to retain first. Unique IDs and finite, nonnegative per-game stat fields are required. Aliases teamId, stlPerG and blkPerG are accepted. A source description is required and shown in the dashboard.
 
-## API
+## Architecture and deployment
 
-- GET /api/meta
-- GET /api/players?q=...&team=...&position=...&season=...&sort=ppg&order=desc&limit=100
-- GET /api/players/random?limit=10
-- GET /api/players/{id}
-- GET /openapi.json
+- `server.mjs`: dependency-free Node HTTP server.
+- `db.mjs`: SQLite schema, parameterized queries, atomic import and metadata.
+- `query.mjs` and `api.mjs`: shared validation and HTTP routing.
+- `public/`: responsive browser UI; no API keys or dependencies.
+- `build-demo.mjs`: creates a portable read-only Worker at `dist/server/index.js` with the same API contract and bundled fictional fixtures. The hosted demo uses this in-memory adapter, not the persistent SQLite database. It does not support data import.
+- `test/`: database, pagination, validation, HTTP, and generated Worker coverage.
 
-Set PORT and DB_PATH to customize the server port and database path. For deployment, use persistent disk storage. The dashboard and API use the same origin.
+Set PORT and DB_PATH for the local server; deploy it to a Node host with persistent disk to use imported datasets. Run `npm run build:demo` to produce the portable demo.
 
-## Status and security
+## Security and limitations
 
-This initial upgrade uses dependency-free JavaScript, Node HTTP and SQLite so it can be run and tested without external services. A React/TypeScript migration, real data integration, end-to-end browser tests and deployment are future improvements. The original hosted frontend is not replaced by a deployment yet.
-
-The old repository tracked a .env file. The modernization removes it from the new revision without copying its contents. If that file contained credentials, rotate them through the relevant provider; removing the file from the current revision does not remove it from Git history. Never place credentials in a public repo or frontend.
-
-AI-assisted modernization; review and understand the implementation before presenting it as a portfolio project.
+The original repository tracked a .env file. The new revision removes it without copying credentials. Rotate any credentials previously exposed in the old repository; removing the file does not remove it from Git history. No external stats provider is configured. This version uses vanilla JavaScript and SQLite rather than a framework rewrite. AI-assisted modernization: review and understand the code before presenting it as a portfolio project.

@@ -3,3 +3,5 @@ node_modules/
 .env.*
 !*.env.example
 v2/data/*.sqlite*
+
+v2/dist/
