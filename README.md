@@ -53,11 +53,28 @@ npm run import -- /path/to/players.json "Dataset name, source URL, season, attri
 
 The import validates the whole dataset and atomically replaces the existing data. Back up any data you want to retain first. Unique IDs and finite, nonnegative per-game stat fields are required. Aliases teamId, stlPerG and blkPerG are accepted. A source description is required and shown in the dashboard.
 
+### Import from the original scraper
+
+Full Court also accepts the `players.json` export from Jesus's [basketball-reference-scrapper](https://github.com/chufurd/basketball-reference-scrapper) project. Its original Puppeteer script targets the 2022–23 per-game table. If you have an existing export that you are authorized to use:
+
+```sh
+cd v2
+npm run import:scraper -- /path/to/players.json 2022-23 "Dataset source and attribution"
+npm start
+```
+
+Open http://localhost:5000. Use the season that matches your export.
+
+The adapter maps `teamId` to `team`, `stlPerG` to `spg`, and `blkPerG` to `bpg`; converts numeric strings; provides a deterministic internal player-season/team ID; and skips only completely blank scraped table-header rows. Age and field-goal percentage are not part of the current dashboard schema. Team stints are separate records; missing teams/stats and duplicate records are reported rather than guessed. A successful import replaces the existing dataset atomically, so back it up first.
+
+The import command reads a local file only. It does not run Puppeteer, access Basketball-Reference, or upload the export. The original scraper's package does not declare Puppeteer and its 2023 selectors have not been verified against the current website. Check [Sports Reference's data use policy](https://www.sports-reference.com/data_use.html) and secure the necessary permission before using scraped data in a website or redistributing it. The hosted preview remains fictional and intentionally does not accept imports.
+
 ## Architecture and deployment
 
 - `server.mjs`: dependency-free Node HTTP server.
 - `db.mjs`: SQLite schema, parameterized queries, atomic import and metadata.
 - `query.mjs` and `api.mjs`: shared validation and HTTP routing.
+- `scraper-import.mjs`: local ETL adapter for the original Puppeteer scraper export.
 - `public/`: responsive browser UI; no API keys or dependencies.
 - `build-demo.mjs`: creates a portable read-only Worker at `dist/server/index.js` with the same API contract and bundled fictional fixtures. The hosted demo uses this in-memory adapter, not the persistent SQLite database. It does not support data import.
 - `test/`: database, pagination, validation, HTTP, and generated Worker coverage.

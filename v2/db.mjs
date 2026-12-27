@@ -9,7 +9,7 @@ export function normalizePlayer(p){
  const result={id,name,team,position,season};
  for(const k of statKeys){
   const value=p[k]??(k==='spg'?p.stlPerG:k==='bpg'?p.blkPerG:undefined);
-  if(value===null||value===undefined||value===''||(!['number','string'].includes(typeof value))||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)throw new Error('Invalid '+k+' for '+name);
+  if(value===null||value===undefined||(typeof value==='string'&&!value.trim())||(!['number','string'].includes(typeof value))||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)throw new Error('Invalid '+k+' for '+name);
   result[k]=Number(value);
  }
  return result;
