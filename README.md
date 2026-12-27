@@ -2,6 +2,10 @@
 
 A player analytics dashboard and read-only REST API modernized from Jesus Rodriguez's original basketball application. The original source and its Git history remain available.
 
+**[Live Demo — Full Court](https://full-court-basketball-jesus.amberbookmark4096.chatgpt.site)**
+
+Try the public, read-only dashboard with 679 player/team-stint records from the 2022–23 season. Basketball Reference is the attributed data source; data is displayed with permission. The demo is a historical snapshot, not a live feed. Raw downloaded files are not committed here.
+
 ## Run locally
 
 Requires Node.js 22.13+ with built-in SQLite. The server runs without third-party dependencies; Puppeteer and LinkeDOM are used by the scraper.
@@ -75,7 +79,7 @@ If you already saved an authorized HTML page, the same extractor can replay it o
 npm run scrape:import -- 2023 players.json --html /path/to/saved-page.html
 ```
 
-This mode parses the saved HTML with LinkeDOM and does not open a browser or make a network request. The actual 2022–23 per-game HTML was successfully replayed and yielded 679 player/team-stint records. Chrome could not launch in the development sandbox, so live Puppeteer navigation was not verified here. The real export remains local/private; it is not committed to GitHub.
+This mode parses the saved HTML with LinkeDOM and does not open a browser or make a network request. The actual 2022–23 per-game HTML was successfully replayed and yielded 679 player/team-stint records. Chrome could not launch in the development sandbox, so live Puppeteer navigation was not verified here. The real export is not committed to GitHub; the authorized read-only snapshot is available through the public demo.
 
 Teams such as 2TM are combined multi-team season totals. The corresponding team stints are separate rows. Rankings are based on all imported records, not official NBA qualified leader rules. Only data you are authorized to access and redistribute should be shared.
 
@@ -93,7 +97,7 @@ Open http://localhost:5000. Use the season that matches your export.
 
 The adapter maps `teamId` to `team`, `stlPerG` to `spg`, and `blkPerG` to `bpg`; converts numeric strings; provides a deterministic internal player-season/team ID; and skips only completely blank scraped table-header rows. Age and field-goal percentage are not part of the current dashboard schema. Team stints are separate records; missing teams/stats and duplicate records are reported rather than guessed. A successful import replaces the existing dataset atomically, so back it up first.
 
-The import command itself reads a local file only. It does not run Puppeteer, access Basketball-Reference, or upload the export. The modern scraper supports the original field names as well as the current table's name_display and team_name_abbr fields. Check [Sports Reference's data use policy](https://www.sports-reference.com/data_use.html) and secure the necessary permission before using scraped data in a website or redistributing it. The hosted preview remains fictional and intentionally does not accept imports.
+The import command itself reads a local file only. It does not run Puppeteer, access Basketball-Reference, or upload the export. The modern scraper supports the original field names as well as the current table's name_display and team_name_abbr fields. Check [Sports Reference's data use policy](https://www.sports-reference.com/data_use.html) and secure the necessary permission before using scraped data in a website or redistributing it. The public hosted demo is a read-only 2022–23 snapshot and does not accept imports. The default local seed remains fictional.
 
 ## Architecture and deployment
 
