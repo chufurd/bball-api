@@ -5,3 +5,7 @@ node_modules/
 v2/data/*.sqlite*
 
 v2/dist/
+v2/players.json
+v2/players*.json
+private-test/
+v2/data/private-snapshot.json

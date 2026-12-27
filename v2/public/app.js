@@ -94,7 +94,7 @@ $('csv').onclick=exportCsv;$('endpoint').onchange=updateRequest;$('player-id').o
 $('send').onclick=sendRequest;$('copy-url').onclick=async()=>{try{await navigator.clipboard.writeText(new URL(updateRequest(),location.origin).href);$('copy-url').textContent='Copied'}catch{$('request-url').select();$('copy-url').textContent='Select and copy'}setTimeout(()=>$('copy-url').textContent='Copy URL',1800)};
 renderCompare();updateRequest();
 try{
- const m=await get('/api/meta');$('source').textContent=m.source;$('total').textContent=m.total;$('coverage').textContent=m.teams.length+' teams · '+m.seasons.length+' season'+(m.seasons.length===1?'':'s');
+ const m=await get('/api/meta');$('source').textContent=m.source;$('total').textContent=m.total;$('coverage').textContent=m.teams.filter(t=>!/^\d+TM$|^TOT$/.test(t)).length+' teams · '+m.seasons.length+' season'+(m.seasons.length===1?'':'s');
  for(const [id,list] of [['team',m.teams],['position',m.positions],['season',m.seasons]])for(const v of list)$(id).add(new Option(v,v));
  await Promise.all([fetchPlayers({refresh:true}),...([['ppg','score'],['rpg','rebound'],['apg','assist']].map(async([stat,id])=>{const r=await get('/api/players?sort='+stat+'&limit=1');if(r.players[0]){$(id+'-lead').textContent=format(r.players[0][stat]);$(id+'-name').textContent=r.players[0].name+' · '+r.players[0].team}}))]);
 }catch(e){$('source').textContent='Data unavailable';setStatus(e.message)}

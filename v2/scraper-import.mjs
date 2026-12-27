@@ -28,9 +28,10 @@ export function convertScraperRows(rows, season) {
       continue;
     }
     try {
-      // Original rows have no source player ID or season. Use a deterministic
-      // internal ID for a name/team/season record, not an official NBA player ID.
-      const identity = JSON.stringify([row.name?.trim(),row.teamId?.trim(),season]);
+      // Older exports have no source player ID. Prefer the source's stable key
+      // when supplied, otherwise derive an internal name/team/season key.
+      const sourceId=typeof row.playerId==='string' ? row.playerId.trim() : '';
+      const identity = JSON.stringify([sourceId||row.name?.trim(),row.teamId?.trim(),season]);
       const id = 'scraper-' + createHash('sha256').update(identity).digest('hex').slice(0,24);
       const player = normalizePlayer({
         id,name:row.name,team:row.teamId,position:row.position,season,
