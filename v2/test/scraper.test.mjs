@@ -57,7 +57,8 @@ test('source player IDs disambiguate identical names',()=>{
  }finally{delete globalThis.document}
 });
 test('saved HTML parser handles current table fields and league average summary',async()=>{
- const {parseHTML}=await import('linkedom');
+ const {JSDOM}=await import('jsdom');
+  const parseHTML = html => new JSDOM(html).window;
  const {document}=parseHTML('<table id="per_game_stats"><tbody><tr><td data-stat="name_display" data-append-csv="fixture01"><a>Fixture Guard</a></td><td data-stat="team_name_abbr">CHI</td><td data-stat="pos">PG</td><td data-stat="pts_per_g">21.4</td><td data-stat="trb_per_g">5.2</td><td data-stat="ast_per_g">6.1</td><td data-stat="stl_per_g">1.4</td><td data-stat="blk_per_g">0.5</td></tr><tr class="norank"><td data-stat="name_display">League Average</td></tr></tbody></table>');
  const rows=validateScrapedRows(extractPlayerRows(document));
  assert.equal(rows.length,1);assert.equal(rows[0].name,'Fixture Guard');assert.equal(rows[0].playerId,'fixture01');

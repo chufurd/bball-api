@@ -3,7 +3,7 @@
  * Original approach: Puppeteer -> per-game table DOM -> players.json.
  * Source: https://github.com/chufurd/basketball-reference-scrapper
  */
-import {readFile,writeFile,rename,rm} from 'node:fs/promises';
+import {readFile,writeFile,rename,rm,stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
@@ -88,7 +88,9 @@ export async function scrapePlayerData(year='2023', output='players.json') {
 // validation, and JSON export as the live Puppeteer flow; scripts are not run.
 export async function scrapeSavedHtml(year,output,htmlPath){
   const info=seasonInfo(year);
-  const {parseHTML}=await import('linkedom');
+  if((await stat(htmlPath)).size>10*1024*1024)throw new Error('Saved HTML exceeds 10 MiB limit');
+  const {JSDOM}=await import('jsdom');
+  const parseHTML = html => new JSDOM(html).window;
   const {document}=parseHTML(await readFile(htmlPath,'utf8'));
   const rows=validateScrapedRows(extractPlayerRows(document));
   if(info.year>=1980&&rows.length<100)throw new Error('Unexpectedly small player table ('+rows.length+' rows); refusing to replace the export.');
