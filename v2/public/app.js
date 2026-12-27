@@ -86,7 +86,7 @@ $('filters').onsubmit=e=>{e.preventDefault();fetchPlayers({refresh:true})};
 $('filters').addEventListener('input',updateRequest);
 $('sort').onchange=()=>{if($('sort').value==='name')$('order').value='asc';else $('order').value='desc';updateRequest()};
 $('random').onclick=()=>fetchPlayers({random:true,refresh:true});
-$('reset').onclick=()=>{$('filters').reset();fetchPlayers({refresh:true})};
+$('reset-filters').onclick=()=>{$('filters').reset();fetchPlayers({refresh:true})};
 $('next').onclick=()=>{offset+=pageSize;fetchPlayers()};
 $('prev').onclick=()=>{offset=Math.max(0,offset-pageSize);fetchPlayers()};
 $('clear').onclick=()=>{selected=[];renderTable();renderCompare()};
