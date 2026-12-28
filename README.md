@@ -8,12 +8,12 @@ Try the public, read-only dashboard with 679 player/team-stint records from the 
 
 ## Run locally
 
-Requires Node.js 22.13+ with built-in SQLite. The server runs without third-party dependencies; Puppeteer and LinkeDOM are used by the scraper.
+Requires Node.js with built-in SQLite. Node 24.15+ in the 24.x LTS line is recommended; the supported versions are 22.22.2+ in the 22.x line, 24.15+ in the 24.x line, or 26+. The server uses Node's built-in HTTP and SQLite modules; Puppeteer and jsdom are used by the scraper.
 
 ```sh
-cd v2
-npm ci
-npx puppeteer browsers install chrome
+git clone https://github.com/chufurd/bball-api.git
+cd bball-api
+npm run setup
 npm test
 npm start
 ```
@@ -30,6 +30,8 @@ Open http://localhost:5000. On first run, SQLite is initialized with **fictional
 - Use the included OpenAPI description and validated dataset import.
 
 ## API
+
+The API is read-only and returns JSON. Try the following endpoints in a browser or HTTP client.
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -79,7 +81,7 @@ If you already saved an authorized HTML page, the same extractor can replay it o
 npm run scrape:import -- 2023 players.json --html /path/to/saved-page.html
 ```
 
-This mode parses the saved HTML with LinkeDOM and does not open a browser or make a network request. The actual 2022–23 per-game HTML was successfully replayed and yielded 679 player/team-stint records. Chrome could not launch in the development sandbox, so live Puppeteer navigation was not verified here. The real export is not committed to GitHub; the authorized read-only snapshot is available through the public demo.
+This mode parses the saved HTML with jsdom and does not open a browser or make a network request. The actual 2022–23 per-game HTML was successfully replayed and yielded 679 player/team-stint records. Chrome could not launch in the development sandbox, so live Puppeteer navigation was not verified here. The real export is not committed to GitHub; the authorized read-only snapshot is available through the public demo.
 
 Teams such as 2TM are combined multi-team season totals. The corresponding team stints are separate rows. Rankings are based on all imported records, not official NBA qualified leader rules. Only data you are authorized to access and redistribute should be shared.
 
@@ -101,6 +103,8 @@ The import command itself reads a local file only. It does not run Puppeteer, ac
 
 ## Architecture and deployment
 
+The supported server, scraper, UI and tests live in `v2/`. The older React application in `src/` and compiled `build/` are retained for historical reference.
+
 - `server.mjs`: dependency-free Node HTTP server.
 - `db.mjs`: SQLite schema, parameterized queries, atomic import and metadata.
 - `query.mjs` and `api.mjs`: shared validation and HTTP routing.
@@ -111,7 +115,7 @@ The import command itself reads a local file only. It does not run Puppeteer, ac
 - `build-demo.mjs`: creates a portable read-only Worker at `dist/server/index.js` with the same API contract and bundled fictional fixtures. The hosted demo uses this in-memory adapter, not the persistent SQLite database. It does not support data import.
 - `test/`: database, pagination, validation, HTTP, and generated Worker coverage.
 
-Set PORT and DB_PATH for the local server; deploy it to a Node host with persistent disk to use imported datasets. Run `npm run build:demo` to produce the portable fictional demo. For a private, authorized snapshot only, pass normalized player records and attribution using `npm run build:demo -- --snapshot /path/to/records.json --source "Source attribution"`. Do not commit raw snapshots or publish them without the necessary redistribution rights.
+Set PORT and DB_PATH for the local server; deploy it to a Node host with persistent disk to use imported datasets. From `v2/`, run `npm run build:demo` to produce the portable fictional demo. For a private, authorized snapshot only, pass normalized player records and attribution using `npm run build:demo -- --snapshot /path/to/records.json --source "Source attribution"`. Do not commit raw snapshots or publish them without the necessary redistribution rights.
 
 ## Security and limitations
 
